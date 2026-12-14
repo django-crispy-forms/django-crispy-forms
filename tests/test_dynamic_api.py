@@ -101,6 +101,49 @@ def test_wrap_together_partial_slices():
     assert layout.fields[1][1] == "password2"
 
 
+def test_wrap_together_negative_start():
+    helper = FormHelper()
+    helper.layout = Layout("email", "password1", "password2")
+
+    helper[-2:].wrap_together(Fieldset, "Passwords")
+
+    email, passwords = helper.layout.fields
+    assert email == "email"
+    assert passwords.legend == "Passwords"
+    assert passwords.fields == ["password1", "password2"]
+
+
+def test_wrap_together_reverse_step():
+    helper = FormHelper()
+    helper.layout = Layout("first", "second", "third", "fourth", "fifth")
+
+    helper[::-2].wrap_together(Div)
+
+    second, fourth, group = helper.layout.fields
+    assert [second, fourth] == ["second", "fourth"]
+    assert group.fields == ["fifth", "third", "first"]
+
+
+@pytest.mark.parametrize("selection", [slice(1, 1), slice(5, None)])
+def test_wrap_together_empty_slice(selection):
+    helper = FormHelper()
+    helper.layout = Layout("email", "password")
+
+    helper[selection].wrap_together(Div)
+
+    assert helper.layout.fields == ["email", "password"]
+
+
+def test_wrap_last_field_by_negative_index():
+    helper = FormHelper()
+    helper.layout = Layout("email", "password")
+
+    helper[-1].wrap_together(Div)
+
+    assert helper.layout[0] == "email"
+    assert helper.layout[1].fields == ["password"]
+
+
 def test_update_attributes():
     helper = FormHelper()
     helper.layout = Layout("email", Field("password1"), "password2")
