@@ -10,7 +10,7 @@ class LayoutSlice:
     def __init__(self, layout, key):
         self.layout = layout
         if isinstance(key, int):
-            self.slice = slice(key, key + 1, 1)
+            self.slice = slice(key, None if key == -1 else key + 1, 1)
         else:
             self.slice = key
 
@@ -97,16 +97,17 @@ class LayoutSlice:
         instance with `args` and `kwargs` passed.
         """
         if isinstance(self.slice, slice):
-            # The start of the slice is replaced
-            start = self.slice.start if self.slice.start is not None else 0
-            self.layout.fields[start] = self.wrapped_object(
+            indices = range(*self.slice.indices(len(self.layout.fields)))
+            if not indices:
+                return
+
+            self.layout.fields[indices[0]] = self.wrapped_object(
                 LayoutClass, self.layout.fields[self.slice], *args, **kwargs
             )
 
-            # The rest of places of the slice are removed, as they are included in the previous
-            for i in reversed(range(*self.slice.indices(len(self.layout.fields)))):
-                if i != start:
-                    del self.layout.fields[i]
+            # Delete from right to left even when the slice runs backwards.
+            for i in sorted(indices[1:], reverse=True):
+                del self.layout.fields[i]
 
         elif isinstance(self.slice, list):
             raise DynamicError("wrap_together doesn't work with filter, only with [] operator")
