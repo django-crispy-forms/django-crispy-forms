@@ -1,6 +1,6 @@
 from crispy_forms.bootstrap import Container
 from crispy_forms.exceptions import DynamicError
-from crispy_forms.layout import Fieldset, MultiField
+from crispy_forms.layout import Div, Fieldset, MultiField
 
 
 class LayoutSlice:
@@ -150,5 +150,7 @@ class LayoutSlice:
                     else:
                         layout_object.attrs["class"] = kwargs.pop("css_class")
                 layout_object.attrs.update(kwargs)
+            elif isinstance(layout_object, Div):
+                layout_object._update_attributes(**kwargs)
 
         self.map(update_attrs)

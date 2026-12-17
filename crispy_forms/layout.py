@@ -733,15 +733,20 @@ class Div(LayoutObject):
 
     def __init__(self, *fields, css_id=None, css_class=None, template=None, **kwargs):
         self.fields = list(fields)
+        self.template = template or self.template
+        self._extra_attrs = {}
+        self._update_attributes(css_id=css_id, css_class=css_class, **kwargs)
 
+    def _update_attributes(self, css_class=None, **kwargs):
         if self.css_class and css_class:
             self.css_class += f" {css_class}"
         elif css_class:
             self.css_class = css_class
 
-        self.css_id = css_id
-        self.template = template or self.template
-        self.flat_attrs = flatatt(kwargs)
+        if "css_id" in kwargs:
+            self.css_id = kwargs.pop("css_id")
+        self._extra_attrs.update(kwargs)
+        self.flat_attrs = flatatt(self._extra_attrs)
 
     def render(self, form, context, template_pack=TEMPLATE_PACK, **kwargs):
         fields = self.get_rendered_fields(form, context, template_pack, **kwargs)

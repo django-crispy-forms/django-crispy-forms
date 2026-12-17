@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from crispy_forms.bootstrap import Field, InlineCheckboxes
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import HTML, Column, Fieldset, Layout, Row
+from crispy_forms.layout import HTML, Column, Div, Fieldset, Layout, Row
 from crispy_forms.utils import render_crispy_form
 
 from .forms import (
@@ -342,3 +342,16 @@ def test_update_attributes_class():
     form.helper["password1"].update_attributes(css_class="hello2")
     html = render_crispy_form(form)
     assert html.count(' class="hello hello2') == 1
+
+
+def test_update_attributes_div():
+    form = SampleForm()
+    form.helper.form_tag = False
+    form.helper.layout = Layout(Div(HTML("Filters"), css_class="panel", data_role="filters", style="float: left;"))
+
+    form.helper.filter(Div).update_attributes(style="float: right;", css_class="filter-right")
+    form.helper.filter(Div).update_attributes(css_id="sidebar")
+
+    assert parse_form(form) == parse_html(
+        '<div id="sidebar" class="panel filter-right" data-role="filters" style="float: right;">Filters</div>'
+    )
