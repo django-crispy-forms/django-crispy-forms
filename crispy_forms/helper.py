@@ -1,3 +1,4 @@
+import operator
 import re
 
 from django.urls import NoReverseMatch, reverse
@@ -65,6 +66,11 @@ class DynamicLayoutHandler:
 
         return LayoutSlice(self.layout, filtered_fields)
 
+    def _field_slice(self, key):
+        self._check_layout()
+        pointers = [pointer for pointer in self.layout.get_field_names() if pointer.name == key]
+        return LayoutSlice(self.layout, pointers)
+
     def __getitem__(self, key):
         """
         Return a LayoutSlice that makes changes affect the current instance of the layout
@@ -77,24 +83,23 @@ class DynamicLayoutHandler:
             if hasattr(self, key):
                 return getattr(self, key)
 
-            self._check_layout()
-            layout_field_names = self.layout.get_field_names()
-
-            filtered_field = []
-            for pointer in layout_field_names:
-                # There can be an empty pointer
-                if pointer.name == key:
-                    filtered_field.append(pointer)
-
-            return LayoutSlice(self.layout, filtered_field)
+            return self._field_slice(key)
 
         return LayoutSlice(self.layout, key)
 
     def __setitem__(self, key, value):
-        self.layout[key] = value
+        if isinstance(key, str):
+            self._field_slice(key).pre_map(lambda parent, index: operator.setitem(parent, index, value))
+        else:
+            self.layout[key] = value
 
     def __delitem__(self, key):
-        del self.layout.fields[key]
+        if isinstance(key, str):
+            fields = self._field_slice(key)
+            fields.slice.reverse()
+            fields.pre_map(operator.delitem)
+        else:
+            del self.layout.fields[key]
 
     def __len__(self):
         if self.layout is not None:
