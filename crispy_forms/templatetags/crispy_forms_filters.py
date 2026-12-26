@@ -40,9 +40,10 @@ def as_crispy_form(form, template_pack=TEMPLATE_PACK, label_class="", field_clas
 
         {{ myform|crispy:"bootstrap4" }}
 
-    In ``bootstrap3`` or ``bootstrap4`` for horizontal forms you can do::
-
-        {{ myform|label_class:"col-lg-2",field_class:"col-lg-8" }}
+    The template pack is the only argument the ``|crispy`` filter accepts in
+    Django templates. For :ref:`Bootstrap horizontal forms <bootstrap-horizontal-forms>`,
+    set ``label_class`` and ``field_class`` on the form's ``FormHelper`` and use
+    ``{% crispy myform %}`` in place of the entire ``<form>`` block above.
     """
     c = {
         "field_class": field_class,
