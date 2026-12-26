@@ -369,6 +369,26 @@ def test_formhelper__delitem__and__len__():
     assert len(helper) == 1
 
 
+def test_formhelper_setitem_by_name():
+    helper = FormHelper()
+    helper.layout = Layout("email", Div("email", "password"))
+
+    helper["email"] = "username"
+
+    assert helper.layout[0] == "username"
+    assert helper.layout[1].fields == ["username", "password"]
+
+
+def test_formhelper_delitem_by_name():
+    helper = FormHelper()
+    helper.layout = Layout("email", "first_name", Div("email", "email", "last_name"))
+
+    del helper["email"]
+
+    assert helper.layout[0] == "first_name"
+    assert helper.layout[1].fields == ["last_name"]
+
+
 def test__delitem__and__len__layout_object():
     layout = Layout("first_field", Div("email"))
     del layout[0]
