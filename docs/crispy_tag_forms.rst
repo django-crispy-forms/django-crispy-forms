@@ -282,6 +282,8 @@ In our client side using jQuery would look like::
 
 .. _`django-jsonview`: https://github.com/jsocol/django-jsonview
 
+.. _bootstrap-horizontal-forms:
+
 Bootstrap horizontal forms
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
