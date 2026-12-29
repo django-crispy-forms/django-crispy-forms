@@ -22,6 +22,16 @@ def test_crispy_field():
     assert html.count("<input") == 8
 
 
+@pytest.mark.parametrize(("question", "expected"), [(None, "?"), ("how?", "how?")])
+def test_crispy_field_filtered_attribute(question, expected):
+    template = Template("""
+        {% load crispy_forms_field %}
+        {% crispy_field field "data-question" question|default_if_none:"?" %}
+    """)
+    html = template.render(Context({"field": SampleForm()["password1"], "question": question}))
+    assert f'data-question="{expected}"' in html
+
+
 def test_as_crispy_errors_form_without_non_field_errors():
     template = Template("""
         {% load crispy_forms_tags %}

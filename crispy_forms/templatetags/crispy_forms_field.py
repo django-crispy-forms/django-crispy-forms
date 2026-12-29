@@ -111,7 +111,7 @@ class CrispyFieldNode(template.Node):
 
             for attribute_name, attribute in attr.items():
                 attribute_name = Variable(attribute_name).resolve(context)
-                attributes = Variable(attribute).resolve(context)
+                attributes = attribute.resolve(context)
 
                 if attribute_name in widget.attrs:
                     # multiple attribtes are in a single string, e.g.
@@ -137,7 +137,7 @@ def crispy_field(parser, token):
     # We need to pop tag name, or pairwise would fail
     token.pop(0)
     for attribute_name, value in pairwise(token):
-        attrs[attribute_name] = value
+        attrs[attribute_name] = parser.compile_filter(value)
 
     return CrispyFieldNode(field, attrs)
 
