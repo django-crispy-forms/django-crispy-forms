@@ -107,3 +107,5 @@ By default crispy-forms formset rendering shares the same layout among all forms
     {% endfor %}
 
 Where every ``form`` has a ``helper`` attribute from which crispy will grab the layout. In your view you will need to change the layout or use a different help for every formset's form. Make sure that you have ``form_tag`` attribute set to ``False``, otherwise you will get 3 individual forms rendered.
+
+When you render a model formset this way, set ``form.helper.render_hidden_fields = True`` on each form to include hidden fields omitted from its layout. Django needs the primary key of each existing object when you submit the formset. The management form does not include these keys.
